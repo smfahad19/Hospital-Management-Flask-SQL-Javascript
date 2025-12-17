@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Appointments</h1>
+        <div>
+            <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'today' %}active{% endif %}" 
+                       href="{{ url_for('doctor_appointments', status='today') }}">
+                        Today
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'upcoming' %}active{% endif %}" 
+                       href="{{ url_for('doctor_appointments', status='upcoming') }}">
+                        Upcoming
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'Completed' %}active{% endif %}" 
+                       href="{{ url_for('doctor_appointments', status='Completed') }}">
+                        Completed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'Cancelled' %}active{% endif %}" 
+                       href="{{ url_for('doctor_appointments', status='Cancelled') }}">
+                        Cancelled
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>#{{ appointment.id }}</td>
+                            <td>{{ appointment.patient_name }}</td>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>{{ appointment.reason or 'No reason provided' }}</td>
+                            <td>
+                                <span class="badge bg-{% if appointment.status == 'Completed' %}success{% elif appointment.status == 'Scheduled' %}primary{% elif appointment.status == 'Confirmed' %}info{% elif appointment.status == 'Cancelled' %}danger{% else %}warning{% endif %}">
+                                    {{ appointment.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if appointment.status in ['Scheduled', 'Confirmed'] %}
+                                    <button onclick="updateAppointmentStatus({{ appointment.id }}, 'Completed')" 
+                                            class="btn btn-success btn-sm" title="Mark as Completed">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button onclick="updateAppointmentStatus({{ appointment.id }}, 'Cancelled')" 
+                                            class="btn btn-danger btn-sm" title="Cancel">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn btn-info btn-sm" data-bs-toggle="modal" 
+                                            data-bs-target="#prescriptionModal{{ appointment.id }}" title="Add Prescription">
+                                        <i class="fas fa-prescription"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Prescription Modal -->
+                                <div class="modal fade" id="prescriptionModal{{ appointment.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Add Prescription</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="prescriptionForm{{ appointment.id }}">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Diagnosis</label>
+                                                        <textarea class="form-control" name="diagnosis" rows="3" required></textarea>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Prescription Details</label>
+                                                        <textarea class="form-control" name="prescription_details" rows="3" required></textarea>
+                                                    </div>
+                                                    <input type="hidden" name="appointment_id" value="{{ appointment.id }}">
+                                                </form>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="button" class="btn btn-primary" 
+                                                        onclick="addPrescription({{ appointment.id }})">Save Prescription</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not appointments %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No appointments found
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateAppointmentStatus(appointmentId, status) {
+    if (confirm('Are you sure you want to update the appointment status?')) {
+        fetch('/api/update-appointment-status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                appointment_id: appointmentId,
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the status.');
+        });
+    }
+}
+
+function addPrescription(appointmentId) {
+    const form = document.getElementById('prescriptionForm' + appointmentId);
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    
+    fetch('/api/add-prescription', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while adding prescription.');
+    });
+}
+</script>
+{% endblock %}

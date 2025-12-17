@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="mb-4">Patient Dashboard</h1>
+    <p class="text-muted mb-4">Welcome back, {{ session.full_name }}</p>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Today's Appointments</h6>
+                            <h3>{{ today_appointments }}</h3>
+                        </div>
+                        <div class="card-icon bg-primary text-white">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Upcoming</h6>
+                            <h3>{{ upcoming_appointments|length }}</h3>
+                        </div>
+                        <div class="card-icon bg-info text-white">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Prescriptions</h6>
+                            <h3>{{ recent_prescriptions|length }}</h3>
+                        </div>
+                        <div class="card-icon bg-success text-white">
+                            <i class="fas fa-prescription"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Pending Bills</h6>
+                            <h3>{{ pending_bills|length }}</h3>
+                        </div>
+                        <div class="card-icon bg-warning text-white">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Upcoming Appointments</h5>
+                    <a href="{{ url_for('patient_appointments') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in upcoming_appointments %}
+                                <tr>
+                                    <td>Dr. {{ appointment.doctor_name }}</td>
+                                    <td>{{ appointment.appointment_date }} {{ appointment.appointment_time }}</td>
+                                    <td>{{ appointment.reason|truncate(20) }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if appointment.status == 'Scheduled' %}primary{% elif appointment.status == 'Confirmed' %}info{% else %}warning{% endif %}">
+                                            {{ appointment.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if not upcoming_appointments %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        No upcoming appointments
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Prescriptions</h5>
+                    <a href="{{ url_for('patient_prescriptions') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Diagnosis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prescription in recent_prescriptions %}
+                                <tr>
+                                    <td>Dr. {{ prescription.doctor_name }}</td>
+                                    <td>{{ prescription.prescribed_date.strftime('%Y-%m-%d') if prescription.prescribed_date else 'N/A' }}</td>
+                                    <td>{{ prescription.diagnosis|truncate(30) if prescription.diagnosis else 'No diagnosis' }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% if not recent_prescriptions %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        No prescriptions yet
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Pending Bills</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Bill ID</th>
+                            <th>Appointment Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in pending_bills %}
+                        <tr>
+                            <td>#{{ bill.id }}</td>
+                            <td>{{ bill.created_at.strftime('%Y-%m-%d') if bill.created_at else 'N/A' }}</td>
+                            <td>Rs {{ "%.2f"|format(bill.total_amount) }}</td>
+                            <td>
+                                <span class="badge bg-{% if bill.payment_status == 'Paid' %}success{% elif bill.payment_status == 'Pending' %}danger{% else %}warning{% endif %}">
+                                    {{ bill.payment_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if bill.created_at %}
+                                    {{ (bill.created_at + timedelta(days=30)).strftime('%Y-%m-%d') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not pending_bills %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No pending bills
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

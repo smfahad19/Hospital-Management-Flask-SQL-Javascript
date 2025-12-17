@@ -1,0 +1,420 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6>My Profile</h6>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-4">
+                            <div class="profile-picture mb-3">
+                                <img src="{{ profile.profile_picture or url_for('static', filename='img/default-avatar.png') }}" 
+                                     class="rounded-circle" width="150" height="150" alt="Profile Picture">
+                            </div>
+                            <h5>{{ profile.full_name }}</h5>
+                            <p class="text-muted">{{ session.role|title }}</p>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Username</label>
+                                    <p class="form-control-plaintext">{{ session.username }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Email</label>
+                                    <p class="form-control-plaintext">{{ user.email }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Phone</label>
+                                    <p class="form-control-plaintext">{{ profile.phone or 'Not provided' }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Date of Birth</label>
+                                    <p class="form-control-plaintext">
+                                        {% if profile.date_of_birth %}
+                                            {{ profile.date_of_birth.strftime('%d-%m-%Y') }}
+                                        {% else %}
+                                            Not provided
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Gender</label>
+                                    <p class="form-control-plaintext">{{ profile.gender or 'Not provided' }}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">Address</label>
+                                    <p class="form-control-plaintext">{{ profile.address or 'Not provided' }}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Role-specific information -->
+                            {% if session.role == 'patient' %}
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h6>Medical Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Blood Group</label>
+                                            <p class="form-control-plaintext">{{ medical_info.blood_group or 'Not provided' }}</p>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Height</label>
+                                            <p class="form-control-plaintext">
+                                                {% if medical_info.height %}
+                                                    {{ medical_info.height }} cm
+                                                {% else %}
+                                                    Not provided
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Weight</label>
+                                            <p class="form-control-plaintext">
+                                                {% if medical_info.weight %}
+                                                    {{ medical_info.weight }} kg
+                                                {% else %}
+                                                    Not provided
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Emergency Contact</label>
+                                            <p class="form-control-plaintext">{{ medical_info.emergency_contact or 'Not provided' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Insurance Provider</label>
+                                            <p class="form-control-plaintext">{{ medical_info.insurance_provider or 'Not provided' }}</p>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Insurance Number</label>
+                                            <p class="form-control-plaintext">{{ medical_info.insurance_number or 'Not provided' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if session.role == 'doctor' %}
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h6>Professional Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Specialization</label>
+                                            <p class="form-control-plaintext">{{ medical_info.specialization }}</p>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Experience</label>
+                                            <p class="form-control-plaintext">{{ medical_info.experience_years }} years</p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Consultation Fee</label>
+                                            <p class="form-control-plaintext">Rs. {{ medical_info.consultation_fee }}</p>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Availability</label>
+                                            <p class="form-control-plaintext">
+                                                {% if medical_info.is_available %}
+                                                    <span class="badge bg-success">Available</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Not Available</span>
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Qualifications</label>
+                                            <p class="form-control-plaintext">{{ medical_info.qualifications or 'Not provided' }}</p>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Available Days</label>
+                                            <p class="form-control-plaintext">{{ medical_info.available_days or 'Not specified' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label text-muted">Available Time</label>
+                                            <p class="form-control-plaintext">
+                                                {% if medical_info.available_time %}
+                                                    {{ medical_info.available_time.strftime('%I:%M %p') }}
+                                                {% else %}
+                                                    Not specified
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="editProfileForm" action="{{ url_for('update_profile') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" 
+                                   value="{{ profile.full_name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ profile.phone or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" 
+                                   value="{{ profile.date_of_birth or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-control" id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3">{{ profile.address or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="profile_picture" class="form-label">Profile Picture</label>
+                        <input type="file" class="form-control" id="profile_picture" name="profile_picture" accept="image/*">
+                        <div class="form-text">Maximum file size: 2MB. Supported formats: JPG, PNG, GIF</div>
+                    </div>
+                    
+                    {% if session.role == 'patient' %}
+                    <div class="card mb-3">
+                        <div class="card-header">Medical Information</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="blood_group" class="form-label">Blood Group</label>
+                                    <select class="form-control" id="blood_group" name="blood_group">
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+" {% if medical_info.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                                        <option value="A-" {% if medical_info.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                                        <option value="B+" {% if medical_info.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                                        <option value="B-" {% if medical_info.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                                        <option value="O+" {% if medical_info.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                                        <option value="O-" {% if medical_info.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                                        <option value="AB+" {% if medical_info.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                                        <option value="AB-" {% if medical_info.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="height" class="form-label">Height (cm)</label>
+                                    <input type="number" class="form-control" id="height" name="height" 
+                                           step="0.1" value="{{ medical_info.height or '' }}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="weight" class="form-label">Weight (kg)</label>
+                                    <input type="number" class="form-control" id="weight" name="weight" 
+                                           step="0.1" value="{{ medical_info.weight or '' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="emergency_contact" class="form-label">Emergency Contact</label>
+                                    <input type="tel" class="form-control" id="emergency_contact" name="emergency_contact" 
+                                           value="{{ medical_info.emergency_contact or '' }}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="insurance_provider" class="form-label">Insurance Provider</label>
+                                    <input type="text" class="form-control" id="insurance_provider" name="insurance_provider" 
+                                           value="{{ medical_info.insurance_provider or '' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="insurance_number" class="form-label">Insurance Number</label>
+                                    <input type="text" class="form-control" id="insurance_number" name="insurance_number" 
+                                           value="{{ medical_info.insurance_number or '' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if session.role == 'doctor' %}
+                    <div class="card mb-3">
+                        <div class="card-header">Professional Information</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="specialization" class="form-label">Specialization *</label>
+                                    <input type="text" class="form-control" id="specialization" name="specialization" 
+                                           value="{{ medical_info.specialization }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="experience_years" class="form-label">Experience (years)</label>
+                                    <input type="number" class="form-control" id="experience_years" name="experience_years" 
+                                           value="{{ medical_info.experience_years or 0 }}" min="0">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="consultation_fee" class="form-label">Consultation Fee (Rs.)</label>
+                                    <input type="number" class="form-control" id="consultation_fee" name="consultation_fee" 
+                                           step="0.01" value="{{ medical_info.consultation_fee or 1000.00 }}" min="0">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="is_available" class="form-label">Availability</label>
+                                    <select class="form-control" id="is_available" name="is_available">
+                                        <option value="1" {% if medical_info.is_available %}selected{% endif %}>Available</option>
+                                        <option value="0" {% if not medical_info.is_available %}selected{% endif %}>Not Available</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="qualifications" class="form-label">Qualifications</label>
+                                    <textarea class="form-control" id="qualifications" name="qualifications" rows="3">{{ medical_info.qualifications or '' }}</textarea>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="available_days" class="form-label">Available Days (comma separated)</label>
+                                    <input type="text" class="form-control" id="available_days" name="available_days" 
+                                           value="{{ medical_info.available_days or '' }}" placeholder="e.g., Monday, Tuesday, Wednesday">
+                                    <div class="form-text">Separate days with commas</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="available_time" class="form-label">Available Time</label>
+                                    <input type="time" class="form-control" id="available_time" name="available_time" 
+                                           value="{{ medical_info.available_time or '' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Change Password Section -->
+                    <div class="card mb-3">
+                        <div class="card-header">Change Password (Optional)</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="current_password" class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="current_password" name="current_password">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="new_password" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="new_password" name="new_password">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password">
+                                </div>
+                            </div>
+                            <div class="form-text">Leave blank if you don't want to change password</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+        const newPassword = document.getElementById('new_password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        const currentPassword = document.getElementById('current_password').value;
+        
+        // Check if password fields are filled
+        if (newPassword || confirmPassword || currentPassword) {
+            // If any password field is filled, all must be filled
+            if (!currentPassword) {
+                alert('Please enter your current password to change password.');
+                e.preventDefault();
+                return;
+            }
+            
+            if (!newPassword) {
+                alert('Please enter new password.');
+                e.preventDefault();
+                return;
+            }
+            
+            if (!confirmPassword) {
+                alert('Please confirm your new password.');
+                e.preventDefault();
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('New password and confirmation do not match.');
+                e.preventDefault();
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert('New password must be at least 6 characters long.');
+                e.preventDefault();
+                return;
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}My Patients - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Patients</h1>
+        <div>
+            <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Patient List</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Total Appointments</th>
+                            <th>Last Visit</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ patient.full_name }}</td>
+                            <td>{{ patient.phone }}</td>
+                            <td>{{ patient.email }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ patient.appointment_count }}</span>
+                            </td>
+                            <td>{{ patient.last_visit.strftime('%Y-%m-%d') if patient.last_visit else 'Never' }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" data-bs-toggle="modal" 
+                                        data-bs-target="#patientModal{{ patient.id }}">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- Patient Details Modal -->
+                        <div class="modal fade" id="patientModal{{ patient.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Patient Details</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6>Personal Information</h6>
+                                                <p><strong>Name:</strong> {{ patient.full_name }}</p>
+                                                <p><strong>Phone:</strong> {{ patient.phone }}</p>
+                                                <p><strong>Email:</strong> {{ patient.email }}</p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6>Appointment History</h6>
+                                                <p><strong>Total Appointments:</strong> {{ patient.appointment_count }}</p>
+                                                <p><strong>Last Visit:</strong> {{ patient.last_visit.strftime('%Y-%m-%d') if patient.last_visit else 'Never' }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if not patients %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No patients found
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

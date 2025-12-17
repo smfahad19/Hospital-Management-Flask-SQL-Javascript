@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Appointments - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Appointments</h1>
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'all' %}active{% endif %}" 
+                       href="{{ url_for('manage_appointments', status='all') }}">
+                        All
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'Scheduled' %}active{% endif %}" 
+                       href="{{ url_for('manage_appointments', status='Scheduled') }}">
+                        Scheduled
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'Confirmed' %}active{% endif %}" 
+                       href="{{ url_for('manage_appointments', status='Confirmed') }}">
+                        Confirmed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'Completed' %}active{% endif %}" 
+                       href="{{ url_for('manage_appointments', status='Completed') }}">
+                        Completed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if status == 'Cancelled' %}active{% endif %}" 
+                       href="{{ url_for('manage_appointments', status='Cancelled') }}">
+                        Cancelled
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Department</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>#{{ appointment.id }}</td>
+                            <td>{{ appointment.patient_name }}</td>
+                            <td>Dr. {{ appointment.doctor_name }}</td>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>{{ appointment.department_name or 'N/A' }}</td>
+                            <td>{{ appointment.reason|truncate(30) or 'No reason' }}</td>
+                            <td>
+                                {% if appointment.status == 'Completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% elif appointment.status == 'Scheduled' %}
+                                    <span class="badge bg-primary">Scheduled</span>
+                                {% elif appointment.status == 'Confirmed' %}
+                                    <span class="badge bg-info">Confirmed</span>
+                                {% elif appointment.status == 'Cancelled' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-warning">{{ appointment.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appointment.created_at %}
+                                    {{ appointment.created_at.strftime('%Y-%m-%d') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if appointment.status in ['Scheduled', 'Confirmed'] %}
+                                    <button onclick="updateAppointmentStatus({{ appointment.id }}, 'Completed')" 
+                                            class="btn btn-success btn-sm" title="Mark as Completed">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button onclick="updateAppointmentStatus({{ appointment.id }}, 'Cancelled')" 
+                                            class="btn btn-danger btn-sm" title="Cancel">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateAppointmentStatus(appointmentId, status) {
+    if (confirm('Are you sure you want to update the appointment status?')) {
+        fetch('/api/update-appointment-status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                appointment_id: appointmentId,
+                status: status
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the status.');
+        });
+    }
+}
+</script>
+{% endblock %}

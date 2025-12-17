@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Reports & Analytics</h1>
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            <button class="btn btn-primary ms-2" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Monthly Revenue</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Department Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="departmentChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Monthly Revenue Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Revenue</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for revenue in monthly_revenue %}
+                                <tr>
+                                    <td>{{ revenue.month }}</td>
+                                    <td>Rs {{ "%.2f"|format(revenue.revenue or 0) }}</td>
+                                    <td>
+                                        {% if loop.index > 1 %}
+                                            {% set prev_revenue = monthly_revenue[loop.index0 - 1].revenue or 0 %}
+                                            {% set change = ((revenue.revenue or 0) - prev_revenue) / prev_revenue * 100 if prev_revenue > 0 else 0 %}
+                                            <span class="badge bg-{% if change >= 0 %}success{% else %}danger{% endif %}">
+                                                {{ "%.1f"|format(change) }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Top Performing Doctors</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Doctor</th>
+                                    <th>Specialization</th>
+                                    <th>Appointments</th>
+                                    <th>Patients</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doctor in top_doctors %}
+                                <tr>
+                                    <td>#{{ loop.index }}</td>
+                                    <td>{{ doctor.full_name }}</td>
+                                    <td>{{ doctor.specialization }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ doctor.total_appointments or 0 }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ doctor.total_patients or 0 }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Department Statistics</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total Appointments</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set total_appointments = department_stats|sum(attribute='total_appointments') %}
+                        {% for dept in department_stats %}
+                        <tr>
+                            <td>{{ dept.department }}</td>
+                            <td>{{ dept.total_appointments }}</td>
+                            <td>
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ (dept.total_appointments / total_appointments * 100) if total_appointments > 0 else 0 }}%">
+                                        {{ "%.1f"|format((dept.total_appointments / total_appointments * 100) if total_appointments > 0 else 0) }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueChart = new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: {{ monthly_revenue|map(attribute='month')|list|tojson }},
+            datasets: [{
+                label: 'Revenue (Rs)',
+                data: {{ monthly_revenue|map(attribute='revenue')|list|tojson }},
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+    
+    // Department Chart
+    const deptCtx = document.getElementById('departmentChart').getContext('2d');
+    const departmentChart = new Chart(deptCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ department_stats|map(attribute='department')|list|tojson }},
+            datasets: [{
+                data: {{ department_stats|map(attribute='total_appointments')|list|tojson }},
+                backgroundColor: [
+                    '#667eea',
+                    '#764ba2',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="mb-4">Doctor Dashboard</h1>
+    <p class="text-muted mb-4">Welcome back, Dr. {{ session.full_name }}</p>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Today's Appointments</h6>
+                            <h3>{{ today_appointments }}</h3>
+                        </div>
+                        <div class="card-icon bg-primary text-white">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Total Patients</h6>
+                            <h3>{{ total_patients }}</h3>
+                        </div>
+                        <div class="card-icon bg-success text-white">
+                            <i class="fas fa-procedures"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Upcoming</h6>
+                            <h3>{{ upcoming_appointments|length }}</h3>
+                        </div>
+                        <div class="card-icon bg-info text-white">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Upcoming Appointments</h5>
+                    <a href="{{ url_for('doctor_appointments') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Date & Time</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in upcoming_appointments %}
+                                <tr>
+                                    <td>{{ appointment.patient_name }}</td>
+                                    <td>{{ appointment.appointment_date }} {{ appointment.appointment_time }}</td>
+                                    <td>{{ appointment.reason|truncate(20) }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if appointment.status == 'Scheduled' %}primary{% elif appointment.status == 'Confirmed' %}info{% else %}warning{% endif %}">
+                                            {{ appointment.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Prescriptions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Date</th>
+                                    <th>Diagnosis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prescription in recent_prescriptions %}
+                                <tr>
+                                    <td>{{ prescription.patient_name }}</td>
+                                    <td>{{ prescription.prescribed_date.strftime('%Y-%m-%d') if prescription.prescribed_date else 'N/A' }}</td>
+                                    <td>{{ prescription.diagnosis|truncate(30) if prescription.diagnosis else 'No diagnosis' }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% if not recent_prescriptions %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No prescriptions yet</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

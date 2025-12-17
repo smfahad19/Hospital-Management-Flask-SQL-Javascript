@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Doctors - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Doctors</h1>
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">All Doctors</h5>
+            <span class="badge bg-primary">{{ doctors|length }} doctors</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Specialization</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Consultation Fee</th>
+                            <th>Experience</th>
+                            <th>Appointments</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td>{{ doctor.id }}</td>
+                            <td>{{ doctor.full_name }}</td>
+                            <td>{{ doctor.specialization }}</td>
+                            <td>{{ doctor.phone }}</td>
+                            <td>{{ doctor.email }}</td>
+                            <td>
+                                {% if doctor.consultation_fee %}
+                                    Rs {{ "%.2f"|format(doctor.consultation_fee) }}
+                                {% else %}
+                                    Rs 0.00
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if doctor.experience_years %}
+                                    {{ doctor.experience_years }} years
+                                {% else %}
+                                    0 years
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ doctor.total_appointments or 0 }}</span> total
+                                <br>
+                                <small class="text-muted">{{ doctor.completed_appointments or 0 }} completed</small>
+                            </td>
+                            <td>
+                                {% if doctor.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

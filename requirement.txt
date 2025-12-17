@@ -1,0 +1,70 @@
+# Flask Framework and Extensions
+Flask==2.3.3
+Flask-MySQLdb==1.0.1
+
+# Database Connector
+mysqlclient==2.2.0
+
+# Password Hashing
+passlib==1.7.4
+
+# Date/Time Handling
+python-dateutil==2.8.2
+
+# File Upload Handling
+Werkzeug==2.3.7
+
+# Security
+cryptography==41.0.3
+
+# Form Validation
+WTForms==3.0.1
+
+# Email Validation
+email-validator==2.0.0
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# JSON Web Tokens (Optional for future API)
+PyJWT==2.8.0
+
+# Testing
+pytest==7.4.2
+
+# Development Server
+gunicorn==21.2.0
+
+# CORS (For API)
+Flask-CORS==4.0.0
+
+# Session Management
+Flask-Session==0.5.0
+
+# File Upload Security
+secure-filename==0.1.0
+
+# Image Processing (for profile pictures)
+Pillow==10.0.0
+
+# PDF Generation (for receipts/reports)
+reportlab==4.0.4
+
+# Excel Export (for reports)
+openpyxl==3.1.2
+
+# Chart Generation
+matplotlib==3.7.2
+
+# Data Analysis
+pandas==2.0.3
+numpy==1.24.3
+
+# Email Sending (for notifications)
+Flask-Mail==0.9.1
+
+# Logging
+structlog==23.1.0
+
+# Production Dependencies
+gevent==23.9.1

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-4 mb-4">Hospital Management System</h1>
+            <p class="lead mb-5">A complete solution for managing hospital operations, appointments, prescriptions, and patient records.</p>
+            
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-md fa-3x text-primary mb-3"></i>
+                            <h5>For Doctors</h5>
+                            <p>Manage appointments, write prescriptions, and track patient history.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Doctor Login</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-procedures fa-3x text-success mb-3"></i>
+                            <h5>For Patients</h5>
+                            <p>Book appointments, view prescriptions, and check medical records.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-success">Patient Login</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-cogs fa-3x text-danger mb-3"></i>
+                            <h5>For Administrators</h5>
+                            <p>Manage users, view reports, and oversee hospital operations.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-danger">Admin Login</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5">
+                <h4 class="mb-3">New User?</h4>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
